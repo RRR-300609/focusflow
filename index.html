@@ -144,7 +144,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .brand{min-width:0}
 .modal[hidden]{display:none}
 .sy{cursor:pointer}
-.hs{margin-top:14px}.hs .stat{padding:12px;border-radius:16px;background:var(--field)}.hs .stat b{font-size:22px}
+.hs{margin-top:14px;grid-template-columns:1fr 1fr}.hs .stat{padding:12px;border-radius:16px;background:var(--field)}.hs .stat b{font-size:22px}
 .wk{display:flex;align-items:flex-end;gap:8px;height:150px}
 .wk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:11px;color:var(--mut)}
 .wk small{font-size:10px;min-height:12px}
@@ -214,7 +214,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <!-- Tasks card -->
   <section class="card">
    <div class="stats">
-    <div class="stat"><small>Focus time</small><b id="focusT">0m</b><span>Today</span><span id="tot" style="display:block;margin-top:2px">0m all time</span></div>
+    <div class="stat"><small>Focus time</small><b id="focusT">0m</b><span>Today</span></div>
     <div class="stat"><small>Pomodoros</small><b><span id="sDone" style="font-size:inherit;color:inherit">0</span> / <span id="sGoal" style="font-size:inherit;color:inherit">8</span></b><span>Daily goal</span><div class="bar"><i id="bar"></i></div></div>
    </div>
    <div class="th"><h2>Tasks</h2><button class="ib" id="menuBtn" aria-label="Task options" style="box-shadow:none;border:0;background:none">&#8943;</button>
@@ -245,7 +245,6 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   <div class="three hs">
    <div class="stat"><small>Today</small><b id="hT">0m</b><span id="hTs"></span></div>
    <div class="stat"><small>7 days</small><b id="hW">0m</b><span id="hWs"></span></div>
-   <div class="stat"><small>All time</small><b id="hA">0m</b><span id="hAs"></span></div>
   </div>
   <h3>Last 7 days</h3>
   <div class="wk" id="wk"></div>
@@ -358,7 +357,6 @@ function renderStats() {
   $('done').textContent = $('sDone').textContent = done;
   $('goal').textContent = $('sGoal').textContent = S.set.goal;
   $('focusT').textContent = fm(m);
-  $('tot').textContent = fm(sum(S.log, 'min')) + ' all time';
   $('bar').style.width = Math.min(100, done / S.set.goal * 100) + '%';
 }
 
@@ -448,7 +446,6 @@ function renderHist() {
   const wc = days.reduce((n, x) => n + ((by[x.k] || {}).c || 0), 0);
   $('hT').textContent = fm(td.m); $('hTs').textContent = td.c + (td.c === 1 ? ' session' : ' sessions');
   $('hW').textContent = fm(wk.reduce((a, b) => a + b, 0)); $('hWs').textContent = wc + (wc === 1 ? ' session' : ' sessions');
-  const ac = sum(S.log, 'c'); $('hA').textContent = fm(sum(S.log, 'min')); $('hAs').textContent = ac + (ac === 1 ? ' session' : ' sessions');
   $('wk').innerHTML = days.map((x, i) => `<div class="${i === 6 ? 't' : ''}"><small>${wk[i] ? fm(wk[i]) : ''}</small><i style="height:${Math.max(3, Math.round(wk[i] / mx * 90))}px"></i><span>${x.d.toLocaleDateString(undefined, {weekday: 'short'})}</span></div>`).join('');
   const keys = Object.keys(by).sort((a, b) => new Date(b) - new Date(a)).slice(0, 60), top = Math.max(...keys.map(k => by[k].m), 1);
   $('hl').innerHTML = keys.length ? keys.map(k => `<div class="dl"><span>${k === dayKey() ? 'Today' : new Date(k).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'})}<br><small>${by[k].c} ${by[k].c === 1 ? 'session' : 'sessions'}</small></span><i><b style="width:${by[k].m / top * 100}%"></b></i><span>${fm(by[k].m)}</span></div>`).join('') : '<p class="noh">No sessions yet. Finish a Pomodoro and it appears here.</p>';
