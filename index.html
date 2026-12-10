@@ -144,6 +144,13 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .brand{min-width:0}
 .modal[hidden]{display:none}
 .sy{cursor:pointer}
+/* Panel scrollbar: slim pill, inset from the rounded corners, no white track */
+.modal::-webkit-scrollbar{width:16px}
+.modal::-webkit-scrollbar-track{background:transparent;margin:32px 0}
+.modal::-webkit-scrollbar-corner{background:transparent}
+.modal::-webkit-scrollbar-thumb{background:rgba(120,120,128,.5);border:5px solid transparent;border-radius:10px;background-clip:padding-box}
+.modal::-webkit-scrollbar-thumb:hover{background:rgba(120,120,128,.75);background-clip:padding-box}
+@supports not selector(::-webkit-scrollbar){.modal{scrollbar-width:thin;scrollbar-color:rgba(120,120,128,.5) transparent}}
 .hs{margin-top:14px;grid-template-columns:1fr 1fr}.hs .stat{padding:12px;border-radius:16px;background:var(--field)}.hs .stat b{font-size:22px}
 .wk{display:flex;align-items:flex-end;gap:8px;height:150px}
 .wk div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;font-size:11px;color:var(--mut)}
@@ -447,7 +454,7 @@ function renderHist() {
   $('hT').textContent = fm(td.m); $('hTs').textContent = td.c + (td.c === 1 ? ' session' : ' sessions');
   $('hW').textContent = fm(wk.reduce((a, b) => a + b, 0)); $('hWs').textContent = wc + (wc === 1 ? ' session' : ' sessions');
   $('wk').innerHTML = days.map((x, i) => `<div class="${i === 6 ? 't' : ''}"><small>${wk[i] ? fm(wk[i]) : ''}</small><i style="height:${Math.max(3, Math.round(wk[i] / mx * 90))}px"></i><span>${x.d.toLocaleDateString(undefined, {weekday: 'short'})}</span></div>`).join('');
-  const keys = Object.keys(by).sort((a, b) => new Date(b) - new Date(a)).slice(0, 60), top = Math.max(...keys.map(k => by[k].m), 1);
+  const keys = Object.keys(by).sort((a, b) => new Date(b) - new Date(a)).slice(0, 7), top = Math.max(...keys.map(k => by[k].m), 1);
   $('hl').innerHTML = keys.length ? keys.map(k => `<div class="dl"><span>${k === dayKey() ? 'Today' : new Date(k).toLocaleDateString(undefined, {weekday: 'short', day: 'numeric', month: 'short'})}<br><small>${by[k].c} ${by[k].c === 1 ? 'session' : 'sessions'}</small></span><i><b style="width:${by[k].m / top * 100}%"></b></i><span>${fm(by[k].m)}</span></div>`).join('') : '<p class="noh">No sessions yet. Finish a Pomodoro and it appears here.</p>';
 }
 $('histBtn').onclick = () => { renderHist(); showModal('hist'); $('closeH').focus(); };
