@@ -400,7 +400,6 @@ function renderTasks() {
   const open = S.tasks.filter(t => !t.done), fin = S.tasks.filter(t => t.done), c = open[0] || null;
   S.active = c ? c.id : null;                                  // queue rule: the current task is the first unfinished one
   let h = edit === 'new' ? form() : '';
-  if (!S.tasks.length && edit !== 'new') h = '<p class="empty">A clear list makes room for focus.<br>Add a task to get started.</p>';
   open.forEach((t, i) => { h += edit === t.id ? form(t) : row(t, i, open.length); });
   if (fin.length) { h += '<div class="dh">Done</div>'; fin.forEach(t => { h += edit === t.id ? form(t) : row(t, -1, 0); }); }
   $('list').innerHTML = h;
