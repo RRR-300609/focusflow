@@ -144,7 +144,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .brand{min-width:0}
 .modal[hidden]{display:none}
 .sy{cursor:pointer}
-.th h2{margin-right:auto}#progBtn{margin-right:8px}
+.th h2{margin-right:auto}.th{margin-bottom:14px}.mini svg{display:block;margin:0 auto}#progBtn{margin-right:8px}
 .task{flex-wrap:wrap}.tx{min-width:110px}.ta{display:flex;margin-left:auto}
 .tx small{display:block;font-size:11px;font-weight:600;color:var(--mut)}.tx small.now{color:var(--acc)}
 html[data-theme=dark] .tx small.now{color:color-mix(in srgb,var(--acc) 40%,white)}
@@ -235,10 +235,10 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
    </div>
    <div class="th"><h2>Tasks</h2><button class="sec sm" id="progBtn">Progress</button><button class="ib" id="menuBtn" aria-label="Task options" style="box-shadow:none;border:0;background:none">&#8943;</button>
     <div id="menu"><button data-m="done">Clear completed</button><button data-m="all">Clear all tasks</button><button data-m="stats">Reset today's stats</button></div></div>
-   <p class="sub" id="sub">Choose a task to focus on</p>
+   
    <button class="add" id="addBtn"><span style="font-size:20px">+</span> Add a task</button>
    <div id="list"></div>
-   <div class="cfoot"><span id="cnt">No completed tasks</span><button id="clrBtn">Clear completed</button></div>
+   
   </section>
  </main>
 </div>
@@ -393,7 +393,9 @@ let edit = null; // null | 'new' | task id
 const form = t => `<form class="tform" data-id="${t ? t.id : ''}"><input type="text" name="text" placeholder="What are you focusing on?" maxlength="80" required value="${t ? esc(t.text) : ''}"><label>Estimated pomodoros <input type="number" name="est" min="1" max="99" value="${t ? t.est : 1}"></label><div><button type="button" class="sec sm" data-a="cancel">Cancel</button><button class="pri sm">Save</button></div></form>`;
 function cur() { return S.tasks.find(t => !t.done) || null; }
 let lastCur;
-const row = (t, i, n) => `<div class="task ${t.done ? 'done' : ''} ${i === 0 ? 'on' : ''}" data-id="${t.id}" ${t.done ? '' : 'draggable="true" tabindex="0"'}><button class="chk" data-a="tog" aria-label="Mark complete">${t.done ? '&#10003;' : ''}</button><span class="tx">${esc(t.text)}${i === 0 ? '<small class="now">Now</small>' : ''}${t.done && t.doneAt ? '<small>' + new Date(t.doneAt).toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) + '</small>' : ''}</span><span class="n">${taskN(t.id)}/${t.est}</span><span class="ta">${t.done ? '' : `<button class="mini" data-a="up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>&#9650;&#xFE0E;</button><button class="mini" data-a="down" aria-label="Move down" ${i === n - 1 ? 'disabled' : ''}>&#9660;&#xFE0E;</button>`}<button class="mini" data-a="edit" aria-label="Edit task">&#9998;&#xFE0E;</button><button class="mini" data-a="del" aria-label="Delete task">&#10005;&#xFE0E;</button></span></div>`;
+const UP = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DN = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const row = (t, i, n) => `<div class="task ${t.done ? 'done' : ''} ${i === 0 ? 'on' : ''}" data-id="${t.id}" ${t.done ? '' : 'draggable="true" tabindex="0"'}><button class="chk" data-a="tog" aria-label="Mark complete">${t.done ? '&#10003;' : ''}</button><span class="tx">${esc(t.text)}${t.done && t.doneAt ? '<small>' + new Date(t.doneAt).toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) + '</small>' : ''}</span><span class="n">${taskN(t.id)}/${t.est}</span><span class="ta">${t.done ? '' : `<button class="mini" data-a="up" aria-label="Move up" ${i === 0 ? 'disabled' : ''}>${UP}</button><button class="mini" data-a="down" aria-label="Move down" ${i === n - 1 ? 'disabled' : ''}>${DN}</button>`}<button class="mini" data-a="edit" aria-label="Edit task">&#9998;&#xFE0E;</button><button class="mini" data-a="del" aria-label="Delete task">&#10005;&#xFE0E;</button></span></div>`;
 function renderTasks() {
   const open = S.tasks.filter(t => !t.done), fin = S.tasks.filter(t => t.done), c = open[0] || null;
   S.active = c ? c.id : null;                                  // queue rule: the current task is the first unfinished one
@@ -403,8 +405,6 @@ function renderTasks() {
   if (fin.length) { h += '<div class="dh">Done</div>'; fin.forEach(t => { h += edit === t.id ? form(t) : row(t, -1, 0); }); }
   $('list').innerHTML = h;
   const f = $('list').querySelector('input[name=text]'); if (f) f.focus();
-  $('cnt').textContent = fin.length ? fin.length + ' completed' : 'No completed tasks';
-  $('sub').textContent = c ? 'Each pomodoro counts toward the top task' : S.tasks.length ? 'All tasks complete' : 'Add a task to get started';
   const id = c ? c.id : null;
   if (lastCur !== undefined && id !== lastCur && c && running && S.mode === 'work') toast('Next pomodoro will count toward ' + c.text);
   lastCur = id;
@@ -432,7 +432,6 @@ $('list').addEventListener('submit', e => {
   edit = null; save(); renderTasks();
 });
 const clearDone = () => { S.tasks = S.tasks.filter(t => !t.done); if (!S.tasks.find(t => t.id === S.active)) S.active = null; save(); renderTasks(); };
-$('clrBtn').onclick = clearDone;
 $('menuBtn').onclick = e => { e.stopPropagation(); $('menu').classList.toggle('open'); };
 document.addEventListener('click', () => $('menu').classList.remove('open'));
 $('menu').onclick = e => {
@@ -747,8 +746,9 @@ function renderProg() {
   const stat = (k, v) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`;
   $('pTot').innerHTML = stat('Pomodoros left', rem) + stat('Time left', fm(rem * per)) + stat('Tasks left', open.length);
   $('pOpen').innerHTML = open.length ? open.map(t => { const n = taskN(t.id), r = Math.max(0, t.est - n);
-    return `<div class="dl"><span>${esc(t.text)}<br><small>${n}/${t.est} \u00b7 ${fm(r * per)} left</small></span><i><b style="width:${Math.min(100, n / t.est * 100)}%"></b></i></div>`; }).join('') : '<p class="noh">No unfinished tasks.</p>';
-  $('pDone').innerHTML = S.tasks.filter(t => t.done).map(t => `<div class="dl"><span>${esc(t.text)}<br><small>${t.doneAt ? new Date(t.doneAt).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : ''}</small></span><span>${taskN(t.id)}/${t.est}</span></div>`).join('') || '<p class="noh">Nothing completed yet.</p>';
+    return `<div class="dl"><span>${esc(t.text)}<br><small>${n}/${t.est} \u00b7 ${fm(r * per)} left</small></span><i><b style="width:${Math.min(100, n / t.est * 100)}%"></b></i></div>`; }).join('') : '';
+  $('pDone').innerHTML = S.tasks.filter(t => t.done).map(t => `<div class="dl"><span>${esc(t.text)}<br><small>${t.doneAt ? new Date(t.doneAt).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : ''}</small></span><span>${taskN(t.id)}/${t.est}</span></div>`).join('');
+  $('pOpen').previousElementSibling.hidden = !open.length; $('pDone').previousElementSibling.hidden = !S.tasks.some(t => t.done);
   runLine();
 }
 $('progBtn').onclick = () => { renderProg(); showModal('prog'); $('closeP').focus(); };
